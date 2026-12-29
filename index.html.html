@@ -1,0 +1,1309 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Online Examination - E-Admit Card</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+
+/* ================= GLOBAL DESIGN ================= */
+
+* {
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+:root {
+    --navy: #142d4e;
+    --navy-light: #23466f;
+    --gold: #b18a43;
+    --border: #cbd3df;
+}
+
+body {
+    margin: 0;
+    padding: 25px;
+    background: #edf1f6;
+    color: #202b3c;
+}
+
+/* ================= REGISTRATION FORM ================= */
+
+.registration {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+    background: #fff;
+    border: 1px solid #dce2ea;
+    border-radius: 10px;
+    box-shadow: 0 8px 30px rgba(20,45,78,.09);
+}
+
+.form-heading {
+    text-align: center;
+    color: var(--navy);
+    font-size: 23px;
+    letter-spacing: 1px;
+    margin: 0 0 28px;
+    padding-bottom: 18px;
+    border-bottom: 3px solid var(--gold);
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 19px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.field.full {
+    grid-column: 1 / -1;
+}
+
+label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd3df;
+    border-radius: 5px;
+    background: #fff;
+    font-size: 14px;
+    outline: none;
+}
+
+input:focus, select:focus {
+    border-color: var(--navy-light);
+    box-shadow: 0 0 0 3px rgba(35,70,111,.10);
+}
+
+button {
+    border: none;
+    border-radius: 5px;
+    padding: 13px 22px;
+    background: var(--navy);
+    color: white;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: .5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: var(--navy-light);
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.submit-btn {
+    width: 100%;
+    margin-top: 28px;
+}
+
+/* ================= ADMIT CARD AREA ================= */
+
+#cardArea {
+    display: none;
+    margin: 30px auto;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.actions button {
+    min-width: 180px;
+}
+
+/* ================= A4 ADMIT CARD ================= */
+
+.admit-card {
+    width: 210mm;
+    min-height: 297mm;
+    margin: auto;
+    padding: 5mm;
+    background: #fff;
+    border: 2px solid var(--navy);
+    position: relative;
+    box-shadow: 0 8px 30px rgba(0,0,0,.12);
+}
+
+.card-inner {
+    width: 100%;
+    min-height: 278mm;
+    border: 1px solid var(--gold);
+    padding: 4mm;
+}
+
+/* ================= REDUCED COLLEGE HEADER ================= */
+
+.card-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 3px 6px;
+    margin: 0;
+    border-bottom: 4px double var(--gold);
+}
+
+.header-logo {
+    width: 32mm;
+    height: 27mm;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.header-content {
+    flex: 1;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+}
+
+.header-content h1 {
+    color: var(--navy);
+    font-size: 19px;
+    line-height: 1.15;
+    margin: 0 0 3px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.header-content .subtitle {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #3d4c60;
+    margin: 2px 0;
+}
+
+.header-content .admit-title {
+    display: inline-block;
+    background: var(--navy);
+    color: white;
+    padding: 5px 20px;
+    margin-top: 4px;
+    font-size: 14px;
+    letter-spacing: 1.5px;
+    font-weight: bold;
+}
+
+.header-space {
+    width: 32mm;
+    flex-shrink: 0;
+}
+
+/* ================= APPLICATION NUMBER ================= */
+
+.application-row {
+    display: flex;
+    justify-content: flex-end;
+    margin: 6px 0;
+}
+
+.application-number {
+    border: 1px solid var(--gold);
+    background: #fbf8f1;
+    padding: 7px 12px;
+    color: var(--navy);
+    font-size: 11px;
+    font-weight: bold;
+}
+
+/* ================= SECTION HEADINGS ================= */
+
+.section-title {
+    display: flex;
+    align-items: center;
+    background: var(--navy);
+    color: white;
+    border-left: 5px solid var(--gold);
+    padding: 8px 12px;
+    margin: 10px 0 8px;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+/* ================= CANDIDATE DETAILS ================= */
+
+.candidate-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+}
+
+.candidate-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.photo-column {
+    width: 37mm;
+    flex-shrink: 0;
+    text-align: center;
+}
+
+.photo-box {
+    width: 34mm;
+    height: 41mm;
+    margin: 0 auto;
+    border: 2px solid var(--navy);
+    padding: 2px;
+    background: white;
+    overflow: hidden;
+}
+
+.photo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ================= PROFESSIONAL TABLES ================= */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+}
+
+td {
+    border: 1px solid var(--border);
+    padding: 7px 9px;
+    line-height: 1.3;
+    vertical-align: middle;
+}
+
+td:first-child {
+    width: 43%;
+    font-weight: bold;
+    color: var(--navy);
+    background: #f0f3f7;
+}
+
+td:nth-child(2) {
+    color: #252f3d;
+    font-weight: 500;
+}
+
+.exam-table td:first-child {
+    width: 44%;
+}
+
+/* ================= SIGNATURE SECTION ================= */
+
+.signatures {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 15px;
+    margin-top: 28px;
+}
+
+.signature {
+    width: 32%;
+    min-height: 65px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    text-align: center;
+    font-size: 10px;
+}
+
+.signature img {
+    max-width: 120px;
+    max-height: 43px;
+    object-fit: contain;
+    margin-bottom: 5px;
+}
+
+.signature-line {
+    width: 100%;
+    border-top: 1px solid #333;
+    padding-top: 6px;
+    line-height: 1.4;
+    font-weight: bold;
+    color: var(--navy);
+}
+
+/* ================= INSTRUCTIONS ================= */
+
+.instructions {
+    margin-top: 17px;
+    border: 1px solid var(--gold);
+    background: #fff;
+}
+
+.instructions-heading {
+    background: var(--navy);
+    color: white;
+    padding: 8px 11px;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: .7px;
+    border-left: 5px solid var(--gold);
+}
+
+.instructions-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 10px;
+}
+
+.instruction-list {
+    flex: 1;
+    min-width: 0;
+}
+
+.instruction-list ol {
+    margin: 5px 0;
+    padding-left: 22px;
+    padding-right: 5px;
+}
+
+.instruction-list li {
+    font-size: 9px;
+    line-height: 1.5;
+    padding: 2px 0;
+    color: #303b4b;
+}
+
+/* ================= QR CODE ================= */
+
+.instruction-qr {
+    width: 105px;
+    flex-shrink: 0;
+    text-align: center;
+    border: 1px solid var(--gold);
+    padding: 7px;
+    background: white;
+}
+
+.qr-heading {
+    font-size: 8px;
+    font-weight: bold;
+    color: var(--navy);
+    margin-bottom: 6px;
+    letter-spacing: .4px;
+}
+
+#qrcode {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#qrcode img,
+#qrcode canvas {
+    width: 80px !important;
+    height: 80px !important;
+}
+
+.qr-caption {
+    font-size: 8px;
+    color: #536176;
+    margin-top: 5px;
+    font-weight: bold;
+}
+
+/* ================= ONLINE TEST NOTE ================= */
+
+.online-test-note {
+    background: #f4f6f9;
+    border-top: 1px solid var(--gold);
+    padding: 8px;
+    text-align: center;
+    color: var(--navy);
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: .4px;
+}
+
+/* ================= PRINT SETTINGS ================= */
+
+@page {
+    size: A4 portrait;
+    margin: 0;
+}
+
+@media print {
+
+    html, body {
+        width: 210mm;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: white;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .registration,
+    .actions {
+        display: none !important;
+    }
+
+    #cardArea {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .admit-card {
+        width: 210mm;
+        height: 284.3mm;
+        min-height: 284.3mm;
+        margin: 0;
+        padding: 5mm;
+        border: 2px solid var(--navy);
+        box-shadow: none;
+        overflow: hidden;
+        page-break-after: avoid;
+        break-after: avoid;
+    }
+
+    .card-inner {
+        min-height: 100%;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .section-title,
+    .instructions-heading,
+    .header-content .admit-title,
+    .online-test-note {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .instructions,
+    .instructions-content,
+    .instruction-qr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+}
+
+/* ================= RESPONSIVE VIEW ================= */
+
+@media screen and (max-width: 800px) {
+
+    body {
+        padding: 10px;
+    }
+
+    .registration {
+        padding: 18px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .field.full {
+        grid-column: auto;
+    }
+
+    .admit-card {
+        width: 100%;
+        min-height: auto;
+        padding: 12px;
+        overflow: hidden;
+    }
+
+    .card-inner {
+        min-height: auto;
+        padding: 8px;
+    }
+
+    .header-logo,
+    .header-space {
+        width: 55px;
+    }
+
+    .header-content h1 {
+        font-size: 13px;
+    }
+
+    .header-content .subtitle {
+        font-size: 10px;
+    }
+
+    .header-content .admit-title {
+        font-size: 12px;
+        padding: 6px 10px;
+    }
+
+    td {
+        padding: 6px;
+        font-size: 10px;
+    }
+
+    .photo-column {
+        width: 32mm;
+    }
+
+    .photo-box {
+        width: 30mm;
+        height: 37mm;
+    }
+
+    .instructions-content {
+        gap: 5px;
+        padding: 5px;
+    }
+
+    .instruction-qr {
+        width: 90px;
+        padding: 4px;
+    }
+
+    #qrcode img,
+    #qrcode canvas {
+        width: 70px !important;
+        height: 70px !important;
+    }
+
+    .actions {
+        flex-wrap: wrap;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ================= REGISTRATION FORM ================= -->
+
+<div class="registration">
+
+<h2 class="form-heading">
+ONLINE EXAMINATION REGISTRATION FORM
+</h2>
+
+<form id="registrationForm">
+
+<div class="form-grid">
+
+<div class="field">
+<label>Candidate Name</label>
+<input type="text" id="name" required>
+</div>
+
+<div class="field">
+<label>Roll Number</label>
+<input type="text" id="roll" required>
+</div>
+
+<div class="field">
+<label>Date of Birth (D.O.B.)</label>
+<input type="date" id="dob" required>
+</div>
+
+<div class="field">
+<label>Gender</label>
+<select id="gender" required>
+<option value="">Select Gender</option>
+<option>Male</option>
+<option>Female</option>
+<option>Other</option>
+</select>
+</div>
+
+<div class="field full">
+<label>Candidate Photograph</label>
+<input type="file" id="photo" accept="image/jpeg,image/png,image/webp" required>
+</div>
+
+<div class="field full">
+<label>Examination Centre</label>
+<input type="text" id="centre" required>
+</div>
+
+<div class="field">
+<label>Examination Date</label>
+<input type="date" id="examDate" required>
+</div>
+
+<div class="field">
+<label>Reporting Time</label>
+<input type="time" id="reporting" required>
+</div>
+
+<div class="field">
+<label>Gate Closing Time</label>
+<input type="time" id="gate" required>
+</div>
+
+<div class="field">
+<label>Examination Commencement Time</label>
+<input type="time" id="start" required>
+</div>
+
+<div class="field">
+<label>Examination Duration</label>
+<input type="text" id="duration" placeholder="e.g. 2 Hours" required>
+</div>
+
+<div class="field">
+<label>System Number</label>
+<input type="text" id="systemNumber" required>
+</div>
+
+<div class="field">
+<label>College Logo</label>
+<input type="file" id="logo" accept="image/jpeg,image/png,image/webp" required>
+</div>
+
+<div class="field full">
+<label>Controller of Examinations' Signature</label>
+<input type="file" id="controllerSign" accept="image/jpeg,image/png,image/webp" required>
+</div>
+
+</div>
+
+<button type="submit" class="submit-btn">
+GENERATE ADMIT CARD
+</button>
+
+</form>
+</div>
+
+
+<!-- ================= GENERATED ADMIT CARD ================= -->
+
+<div id="cardArea">
+
+<div class="actions">
+
+<button onclick="window.print()">
+PRINT / SAVE AS PDF
+</button>
+
+<button onclick="location.reload()">
+NEW REGISTRATION
+</button>
+
+</div>
+
+<div class="admit-card">
+
+<div class="card-inner">
+
+<!-- COLLEGE HEADER -->
+
+<div class="card-header">
+
+<img id="cardLogo" class="header-logo" alt="College Logo">
+
+<div class="header-content">
+
+<h1>COLLEGE NAME</h1>
+
+<div class="subtitle">
+ONLINE EXAMINATION
+</div>
+
+<div class="admit-title">
+E-ADMIT CARD
+</div>
+
+</div>
+
+<div class="header-space"></div>
+
+</div>
+
+
+<!-- APPLICATION NUMBER -->
+
+<div class="application-row">
+
+<div class="application-number">
+APPLICATION NUMBER:
+<span id="appNumber"></span>
+</div>
+
+</div>
+
+
+<!-- CANDIDATE INFORMATION -->
+
+<div class="section-title">
+01. CANDIDATE INFORMATION
+</div>
+
+<div class="candidate-layout">
+
+<div class="candidate-details">
+
+<table>
+
+<tr>
+<td>Candidate Name</td>
+<td id="outName"></td>
+</tr>
+
+<tr>
+<td>Roll Number</td>
+<td id="outRoll"></td>
+</tr>
+
+<tr>
+<td>Date of Birth</td>
+<td id="outDob"></td>
+</tr>
+
+<tr>
+<td>Gender</td>
+<td id="outGender"></td>
+</tr>
+
+<tr>
+<td>Application Number</td>
+<td id="outApp"></td>
+</tr>
+
+</table>
+
+</div>
+
+<div class="photo-column">
+
+<div class="photo-box">
+<img id="cardPhoto" alt="Candidate Photograph">
+</div>
+
+</div>
+
+</div>
+
+
+<!-- EXAMINATION DETAILS -->
+
+<div class="section-title">
+02. EXAMINATION DETAILS
+</div>
+
+<table class="exam-table">
+
+<tr>
+<td>Examination Centre</td>
+<td id="outCentre"></td>
+</tr>
+
+<tr>
+<td>Examination Date</td>
+<td id="outDate"></td>
+</tr>
+
+<tr>
+<td>Examination Day</td>
+<td id="outDay"></td>
+</tr>
+
+<tr>
+<td>Reporting Time</td>
+<td id="outReporting"></td>
+</tr>
+
+<tr>
+<td>Gate Closing Time</td>
+<td id="outGate"></td>
+</tr>
+
+<tr>
+<td>Examination Commencement Time</td>
+<td id="outStart"></td>
+</tr>
+
+<tr>
+<td>Examination Duration</td>
+<td id="outDuration"></td>
+</tr>
+
+<tr>
+<td>System Number</td>
+<td id="outSystem"></td>
+</tr>
+
+</table>
+
+
+<!-- SIGNATURE SECTION -->
+
+<div class="section-title">
+03. VERIFICATION AND AUTHENTICATION
+</div>
+
+<div class="signatures">
+
+<div class="signature">
+
+<div class="signature-line">
+Candidate's Signature
+<br>
+(To be signed in the presence of the Invigilator)
+</div>
+
+</div>
+
+<div class="signature">
+
+<div class="signature-line">
+Invigilator's Signature
+</div>
+
+</div>
+
+<div class="signature">
+
+<img id="cardControllerSign" alt="Controller Signature">
+
+<div class="signature-line">
+Controller of Examinations
+</div>
+
+</div>
+
+</div>
+
+
+<!-- INSTRUCTIONS AND QR CODE -->
+
+<div class="instructions">
+
+<div class="instructions-heading">
+04. IMPORTANT EXAMINATION INSTRUCTIONS
+</div>
+
+<div class="instructions-content">
+
+<div class="instruction-list">
+
+<ol>
+
+<li>
+Candidates must bring a printed copy of their E-Admit Card
+to the examination centre.
+</li>
+
+<li>
+Candidates must report to the examination centre
+at the prescribed reporting time.
+</li>
+
+<li>
+Candidates must carry a valid college identity card
+along with the E-Admit Card.
+</li>
+
+<li>
+Candidates must follow all instructions issued by
+the examination authorities and invigilators.
+</li>
+
+<li>
+Mobile phones, electronic devices and other prohibited
+materials are not permitted inside the examination hall.
+</li>
+
+<li>
+Candidates must sign the admit card in the presence
+of the Invigilator.
+</li>
+
+<li>
+Candidates must occupy only the system allotted to them
+as mentioned on the E-Admit Card.
+</li>
+
+<li>
+Candidates must not leave the examination hall
+without permission from the Invigilator.
+</li>
+
+</ol>
+
+</div>
+
+<div class="instruction-qr">
+
+<div class="qr-heading">
+ADMIT CARD VERIFICATION
+</div>
+
+<div id="qrcode"></div>
+
+<div class="qr-caption">
+SCAN QR CODE
+</div>
+
+</div>
+
+</div>
+
+<div class="online-test-note">
+NOTE: THIS ADMIT CARD IS ONLY APPLICABLE FOR ONLINE TEST.
+</div>
+
+</div>
+
+</div>
+</div>
+</div>
+
+
+<script>
+
+/* ================= IMAGE READER ================= */
+
+function readImage(file) {
+
+    return new Promise((resolve, reject) => {
+
+        if (!file) {
+            reject(new Error("Please select all required image files."));
+            return;
+        }
+
+        if (!file.type || !file.type.startsWith("image/")) {
+            reject(new Error(file.name + " is not a valid image."));
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function() {
+
+            const imageData = reader.result;
+
+            if (typeof imageData !== "string") {
+                reject(new Error("Unable to read " + file.name));
+                return;
+            }
+
+            const image = new Image();
+
+            image.onload = function() {
+                resolve(imageData);
+            };
+
+            image.onerror = function() {
+                reject(new Error("Invalid or unsupported image: " + file.name));
+            };
+
+            image.src = imageData;
+
+        };
+
+        reader.onerror = function() {
+            reject(new Error("File reading failed: " + file.name));
+        };
+
+        reader.readAsDataURL(file);
+
+    });
+
+}
+
+
+/* ================= APPLICATION NUMBER ================= */
+
+function makeApplicationNumber() {
+
+    const date = new Date();
+
+    const datePart =
+        date.getFullYear().toString() +
+        String(date.getMonth() + 1).padStart(2, "0") +
+        String(date.getDate()).padStart(2, "0");
+
+    const randomPart =
+        Math.floor(100000 + Math.random() * 900000);
+
+    return "APP" + datePart + randomPart;
+
+}
+
+
+/* ================= DATE FORMAT ================= */
+
+function formatDate(value) {
+
+    if (!value) return "";
+
+    const date = new Date(value + "T00:00:00");
+
+    return date.toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+    });
+
+}
+
+
+/* ================= TIME FORMAT ================= */
+
+function formatTime(value) {
+
+    if (!value) return "";
+
+    const [hours, minutes] = value.split(":");
+
+    const date = new Date();
+
+    date.setHours(Number(hours), Number(minutes), 0, 0);
+
+    return date.toLocaleTimeString("en-IN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+    });
+
+}
+
+
+/* ================= REGISTRATION SUBMISSION ================= */
+
+document.getElementById("registrationForm")
+.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const form = this;
+
+    const submitButton =
+        form.querySelector('button[type="submit"]');
+
+    submitButton.disabled = true;
+
+    submitButton.textContent = "GENERATING ADMIT CARD...";
+
+    try {
+
+        /* CHECK QR LIBRARY */
+
+        if (typeof QRCode === "undefined") {
+
+            throw new Error(
+                "QR Code library is not loaded. Check your internet connection and reload the page."
+            );
+
+        }
+
+        /* GET IMAGE FILES */
+
+        const photoFile =
+            document.getElementById("photo").files[0];
+
+        const logoFile =
+            document.getElementById("logo").files[0];
+
+        const signFile =
+            document.getElementById("controllerSign").files[0];
+
+
+        if (!photoFile || !logoFile || !signFile) {
+
+            throw new Error(
+                "Please upload the candidate photograph, college logo and Controller's signature."
+            );
+
+        }
+
+
+        /* READ IMAGES */
+
+        const [photoData, logoData, signData] =
+            await Promise.all([
+
+                readImage(photoFile),
+
+                readImage(logoFile),
+
+                readImage(signFile)
+
+            ]);
+
+
+        /* APPLICATION NUMBER */
+
+        const applicationNumber =
+            makeApplicationNumber();
+
+
+        /* EXAMINATION DATE */
+
+        const examDateValue =
+            document.getElementById("examDate").value;
+
+        const examDate =
+            new Date(examDateValue + "T00:00:00");
+
+
+        /* CANDIDATE INFORMATION */
+
+        document.getElementById("outName").textContent =
+            document.getElementById("name").value;
+
+        document.getElementById("outRoll").textContent =
+            document.getElementById("roll").value;
+
+        document.getElementById("outDob").textContent =
+            formatDate(document.getElementById("dob").value);
+
+        document.getElementById("outGender").textContent =
+            document.getElementById("gender").value;
+
+        document.getElementById("outApp").textContent =
+            applicationNumber;
+
+        document.getElementById("appNumber").textContent =
+            applicationNumber;
+
+
+        /* EXAMINATION DETAILS */
+
+        document.getElementById("outCentre").textContent =
+            document.getElementById("centre").value;
+
+        document.getElementById("outDate").textContent =
+            formatDate(examDateValue);
+
+        document.getElementById("outDay").textContent =
+            examDate.toLocaleDateString("en-IN", {
+                weekday: "long"
+            });
+
+        document.getElementById("outReporting").textContent =
+            formatTime(document.getElementById("reporting").value);
+
+        document.getElementById("outGate").textContent =
+            formatTime(document.getElementById("gate").value);
+
+        document.getElementById("outStart").textContent =
+            formatTime(document.getElementById("start").value);
+
+        document.getElementById("outDuration").textContent =
+            document.getElementById("duration").value;
+
+        document.getElementById("outSystem").textContent =
+            document.getElementById("systemNumber").value;
+
+
+        /* DISPLAY UPLOADED IMAGES */
+
+        document.getElementById("cardPhoto").src =
+            photoData;
+
+        document.getElementById("cardLogo").src =
+            logoData;
+
+        document.getElementById("cardControllerSign").src =
+            signData;
+
+
+        /* GENERATE QR CODE */
+
+        const qrContainer =
+            document.getElementById("qrcode");
+
+        qrContainer.innerHTML = "";
+
+        const qrData = JSON.stringify({
+
+            applicationNumber: applicationNumber,
+
+            candidateName:
+                document.getElementById("name").value,
+
+            rollNumber:
+                document.getElementById("roll").value,
+
+            systemNumber:
+                document.getElementById("systemNumber").value
+
+        });
+
+
+        new QRCode(qrContainer, {
+
+            text: qrData,
+
+            width: 80,
+
+            height: 80,
+
+            correctLevel: QRCode.CorrectLevel.H
+
+        });
+
+
+        /* SHOW ADMIT CARD */
+
+        document.getElementById("cardArea").style.display =
+            "block";
+
+        document.getElementById("cardArea").scrollIntoView({
+
+            behavior: "smooth",
+
+            block: "start"
+
+        });
+
+    }
+
+    catch(error) {
+
+        console.error("Admit Card Generation Error:", error);
+
+        alert(
+            error.message ||
+            "Unable to generate admit card. Please try again."
+        );
+
+    }
+
+    finally {
+
+        submitButton.disabled = false;
+
+        submitButton.textContent = "GENERATE ADMIT CARD";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
